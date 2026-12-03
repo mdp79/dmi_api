@@ -29,3 +29,16 @@ Network access is required for `api.dataforsyningen.dk` and
 ```sh
 python3 -B -m unittest -v
 ```
+
+## Web app
+
+Run the development server from the repository root and open
+`http://127.0.0.1:3000` in your browser.
+
+```sh
+python3 -m webapp
+```
+
+The form starts with Sofiendalsvej 60. Choose a lookback period and submit
+to see the station, straight-line distance, and latest observation for each
+parameter. Observation timestamps use Denmark's local time.
