@@ -68,12 +68,19 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def fetch_weather(address, hours):
+def fetch_weather(address, hours, *, include_history=False):
     label, coordinates = resolve_address(address)
     distance, station = nearest_station(coordinates)
+    return station_weather(station, hours, address=label, coordinates=coordinates,
+                           distance=distance, include_history=include_history)
+
+
+def station_weather(station, hours, *, address=None, coordinates=None, distance=None,
+                    include_history=False):
     end = datetime.now(timezone.utc).replace(microsecond=0)
     start = end - timedelta(hours=hours)
     observations = {}
+    history = {}
     for parameter, name in PARAMETERS.items():
         rows = (
             feature["properties"]
@@ -83,22 +90,30 @@ def fetch_weather(address, hours):
             )
             if feature["properties"].get("value") is not None
         )
-        latest = max(rows, key=lambda row: timestamp(row["observed"]), default=None)
+        if include_history:
+            series = sorted(rows, key=lambda row: timestamp(row["observed"]))
+            history[parameter] = [
+                [row["observed"], row["value"]] for row in series
+            ]
+            latest = series[-1] if series else None
+        else:
+            latest = max(rows, key=lambda row: timestamp(row["observed"]), default=None)
         observations[parameter] = {
             "description": name,
             "value": latest["value"] if latest else None,
             "observed": latest["observed"] if latest else None,
         }
     return {
-        "address": label,
+        "address": address,
         "coordinates": coordinates,
         "station": {
             "id": station["stationId"],
             "name": station["name"],
-            "distance_km": round(distance, 2),
+            "distance_km": round(distance, 2) if distance is not None else None,
         },
         "window_hours": hours,
         "observations": observations,
+        **({"history": history} if include_history else {}),
     }
 
 

@@ -39,6 +39,34 @@ Run the development server from the repository root and open
 python3 -m webapp
 ```
 
-The form starts with Sofiendalsvej 60. Choose a lookback period and submit
-to see the station, straight-line distance, and latest observation for each
-parameter. Observation timestamps use Denmark's local time.
+The dashboard opens with clearly labeled sample observations for Sofiendalsvej
+60. Select **Find observations** to request measured data from the nearest
+active DMI station for the entered address. Choose a lookback period and
+open a metric under **Observation history**. **View readings** shows the
+underlying timestamped values. Timestamps use Denmark's local time.
+
+Live lookups require outbound access to both API hosts listed above.
+
+If address lookup rejects the default Aalborg address, the dashboard queries
+Flyvestation Ålborg (DMI station 06030) directly and labels that fallback.
+
+## Site map
+
+Open **Site map** from the weather dashboard. Enter an address or supply both
+WGS84 coordinates (longitude and latitude). The coordinate fields take
+precedence. The terrain and cadastral layers are requested over the same
+site extent, with transparent cadastral boundaries drawn above the terrain.
+
+Configure the service paths and layer identifiers from Dataforsyningen's
+WMS GetCapabilities documents before starting the app:
+
+- `DATAFORSYNINGEN_CADASTRE_SERVICE` and `DATAFORSYNINGEN_CADASTRE_LAYER`
+- `DATAFORSYNINGEN_DHM_SERVICE` and `DATAFORSYNINGEN_DHM_LAYER`
+- `DATAFORSYNINGEN_TOKEN` through secure environment configuration if the WMS
+  services require a token.
+
+Service values are path names at `api.dataforsyningen.dk`. Layer values are
+the exact WMS layer names. Choose layers with PNG and EPSG:4326 support.
+Use a DHM terrain or hillshade layer for the background. WMS supplies a
+rendered map, so elevation values and official parcel identifiers would
+need separate data endpoints for analysis or building joins.
